@@ -1,0 +1,10 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+/*.png
+.env*
+!.env.example
+.vercel/
+*.log
+.phase/
