@@ -25,6 +25,7 @@ export const timerSchema = timerInput.extend({
   pauses:z.array(z.object({from:instant,to:instant}))
 })
 export const settingsSchema = z.object({
+  autoTheme:z.boolean().optional(),previewUntil:z.number().optional(),
   theme:z.enum(['night','day']),sound:z.boolean(),music:z.boolean().optional(),notifications:z.boolean().optional(),
   dailyGoalMin:minutes.max(1440),weekStartsOn:z.union([z.literal(0),z.literal(1)])
 })

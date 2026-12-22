@@ -20,7 +20,8 @@ export default function Settings(){
  return <main className="work" data-theme={data?.theme==='night'?'Evening':'Day'}><Banner/>
  {settings&&<div className="wrap workGrid">
  <Panel title="Room & sound" icon="heart">
- <Segments label="Room theme" options={['Day','Evening']} value={settings.theme==='day'?'Day':'Evening'} onChange={v=>run(()=>repo.saveSettings({...settings,theme:v==='Day'?'day':'night'}))}/>
+ <Segments label="Room theme" options={['Auto','Day','Evening']} value={settings.autoTheme!==false?'Auto':settings.theme==='day'?'Day':'Evening'} onChange={v=>run(()=>repo.saveSettings({...settings,autoTheme:v==='Auto',previewUntil:undefined,theme:v==='Day'?'day':'night'}))}/>
+ <p className="mt-3 text-base">Auto switches to day at 6 AM and evening at 6 PM, local time. The room button previews the other theme until the next switch.</p>
  <label className="flex gap-3 my-5"><input type="checkbox" checked={settings.sound} onChange={e=>run(()=>repo.saveSettings({...settings,sound:e.target.checked}))}/>8-bit sound effects</label>
  <label className="flex gap-3 mb-5"><input type="checkbox" checked={!!settings.music} onChange={e=>run(()=>repo.saveSettings({...settings,music:e.target.checked}))}/>Lo-fi chiptune</label>
  <Link href="/" className="underline">Back to room</Link>

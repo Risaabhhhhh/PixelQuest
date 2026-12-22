@@ -54,3 +54,27 @@ header .segments button{padding:2px 8px}
 }
 @media(prefers-reduced-motion:no-preference){.primary svg{animation:bob 1.6s steps(2) infinite}}
 @keyframes bob{50%{transform:translateY(-2px)}}
+.scene .nightSky{display:none}
+[data-theme=Evening] .scene{--sky:#39345f;--cloud:#625582;--pine:#302943;--needle:#655885;--glass:#ffbf51;--lawn:#646481;--hill:#494267;--far:#584e78}
+[data-theme=Evening] header{--sky:#39345f}
+[data-theme=Evening] .nightSky{display:inline}
+[data-theme=Evening] .cabin{filter:brightness(.72) saturate(.82)}
+.scene .glow{opacity:.22}
+.scene .puff,.scene .gust{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+.scene .drift{animation:skyDrift 28s steps(68) infinite alternate}
+.scene .windPine{animation:pineSway 4.8s steps(3) infinite}
+.scene .curtain{animation:billow 2.4s steps(4) infinite}
+.scene .second{animation-delay:-.4s}
+.scene .puff{animation:woodSmoke 4.8s steps(16) infinite}
+.scene .gust{animation:crosswind 9s steps(78) infinite}
+.scene .leafSpin{animation:tumble 1.5s steps(6) infinite}
+.scene .twinkle,.scene .glow{animation:glimmer 3.8s steps(4) infinite alternate}
+}
+@keyframes skyDrift{from{transform:translateX(-23px)}to{transform:translateX(45px)}}
+@keyframes pineSway{0%,100%{transform:skewX(1deg)}35%,70%{transform:skewX(-5deg)}55%{transform:skewX(-2deg)}}
+@keyframes billow{0%,100%{transform:skewX(-10deg)}40%{transform:skewX(25deg) scaleY(.68)}65%{transform:skewX(5deg) scaleY(.92)}80%{transform:skewX(16deg) scaleY(.8)}}
+@keyframes woodSmoke{0%{opacity:0}15%{opacity:.8;transform:translate(1px,-2px)}50%{transform:translate(7px,-9px)}100%{transform:translate(25px,-19px);opacity:0}}
+@keyframes crosswind{0%{opacity:0}9%{opacity:1}27%{transform:translate(39px,-8px)}50%{transform:translate(78px,5px);opacity:.9}68%,100%{transform:translate(110px,-6px);opacity:0}}
+@keyframes tumble{to{transform:rotate(360deg)}}
+@keyframes glimmer{from{opacity:.12}to{opacity:.65}}

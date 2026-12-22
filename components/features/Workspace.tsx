@@ -9,7 +9,7 @@ import {useStore} from 'zustand'
 import {format} from 'date-fns'
 import {createRepository,LongTimerError} from '../../lib/db'
 import type {Task,Session,Settings} from '../../lib/models'
-import {elapsedMs,targetEnd} from '../../lib/time'
+import {elapsedMs,targetEnd,roomTheme} from '../../lib/time'
 import {createTimerStore} from '../../store/timer'
 import {Landscape} from '../pixel/Landscape'
 import Reminders from './Reminders'
@@ -30,7 +30,9 @@ function useRuntime(){
  const [{repo,actions,demo}]=useState(services)
  const {timer,ready,error}=useStore(actions.store)
  const [now,setNow]=useState(0)
- const [data,setData]=useState<Data>()
+ const [records,setData]=useState<Data>()
+ const theme=records&&roomTheme(records.settings,now)
+ const data=useMemo(()=>records&&theme?{...records,theme}:undefined,[records,theme])
  const [message,setMessage]=useState('')
  const [long,setLong]=useState(false)
  const [trim,setTrim]=useState('')

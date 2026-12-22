@@ -2,6 +2,7 @@
 import {useState} from 'react'
 import Link from 'next/link'
 import {shop} from '../../lib/xp'
+import {nextThemeChange} from '../../lib/time'
 import {Room} from './Room'
 import {useWork} from './Workspace'
 import {Today} from './Work'
@@ -26,7 +27,7 @@ export default function HomeRoom(){
  <div className="roomNav">
  <Link href="/profile" className="playerLink"><strong>Level {player.level}</strong><Progress value={player.xp/player.needed} color="#a8c97f"/></Link>
  <Coins value={player.balance}/>
- <button onClick={()=>run(()=>repo.saveSettings({...data.settings,theme:night?'day':'night'}))}>{night?'Day':'Evening'}</button>
+ <button title={data.settings.autoTheme===false?'Switch theme':'Preview until the next 6 AM or 6 PM'} onClick={()=>run(()=>repo.saveSettings({...data.settings,theme:night?'day':'night',previewUntil:data.settings.autoTheme===false?undefined:nextThemeChange(now)}))}>{night?'Day':'Evening'}</button>
  <Link href="/settings">Settings</Link>
  </div>
  <div className="stage">

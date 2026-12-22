@@ -1,5 +1,17 @@
 import { addDays, endOfDay, format, startOfDay } from 'date-fns'
-import type { ActiveTimer, Session } from '../models'
+import type { ActiveTimer, Session, Settings } from '../models'
+
+export function roomTheme(settings:Settings,now:number){
+  if(settings.autoTheme===false || (settings.previewUntil??0)>now)return settings.theme
+  const hour=new Date(now).getHours()
+  return hour>=6&&hour<18?'day':'night'
+}
+
+export function nextThemeChange(now:number){
+  const date=new Date(now)
+  const hour=date.getHours()
+  return date.setHours(hour<6?6:hour<18?18:30,0,0,0)
+}
 
 export const iso = (ms:number) => new Date(ms).toISOString()
 export const deadline = (local:Date, hasTime=false) =>

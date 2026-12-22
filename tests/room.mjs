@@ -12,7 +12,7 @@ try{
  const link=name=>p.getByRole('link',{name,exact:true})
  const label=name=>p.getByLabel(name,{exact:true})
  const fit=async()=>assert(await p.evaluate(()=>[...document.querySelectorAll('.viewport,.roomWrap,.frame')].every(el=>el.scrollWidth<=el.clientWidth+1)))
- await p.clock.install({time:new Date('2026-05-04T18:00:00Z')})
+ await p.clock.install({time:new Date('2026-05-04T17:00:00Z')})
  await p.goto(process.env.ROOM_URL||'http://127.0.0.1:3054/')
  await p.locator('.student.idle').waitFor()
  await fit()

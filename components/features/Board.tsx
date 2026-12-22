@@ -22,7 +22,7 @@ function Sprout(){
  </svg>
 }
 export default function Board(){
- const {repo}=useWork()
+ const {repo,data:workspace}=useWork()
  const [data,setData]=useState<{tasks:Task[],spent:Record<string,number>,theme:Settings['theme']}>()
  const [now,setNow]=useState(0)
  const [error,setError]=useState('')
@@ -80,7 +80,7 @@ export default function Board(){
    void run(()=>repo.reorder(ids))
  }
  const last=undo.at(-1)
- return <main className="board" data-theme={data?.theme==='night'?'Evening':'Day'}>
+ return <main className="board" data-theme={workspace?.theme==='night'?'Evening':'Day'}>
  <header><Landscape/><div className="wrap relative"><h1>PixelQuest</h1>
  {now>0&&<strong className="badge">{format(now,'EEEE, MMMM d')}</strong>}</div></header>
  <div className="wrap boardGrid">
