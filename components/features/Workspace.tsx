@@ -88,7 +88,7 @@ export function Workspace({children}:{children:ReactNode}){
  {path!=='/kit'&&!state.demo&&<Reminders/>}
  {path!=='/kit'&&<nav className="dock" aria-label="Main">
  {timer&&<Link className="chip" href="/focus">{timer.pausedAt?'Paused · ':''}{timer.name} · {clockText(display)}</Link>}
- {['Today','Focus','Tasks','Calendar'].map((label,i)=>{
+ {['Today','Focus','Tasks','Calendar','Stats'].map((label,i)=>{
   const href=i?'/'+label.toLowerCase():'/'
   return <Link key={label} href={href} aria-current={path===href?'page':undefined}>{label}</Link>
  })}</nav>}

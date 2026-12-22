@@ -1,0 +1,53 @@
+.statGrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:24px;padding:28px 0 36px;align-items:start}
+.statGrid>*{min-width:0}
+.stats .wide{grid-column:1/-1}
+.statHead,.chartTools,.scrub,.goalEdit,.heatKey{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.statHead h2{font-size:30px;line-height:1;margin:0 0 6px;padding:0;border:0}
+.stats dl{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:20px}
+.stats dl div{background:var(--color-inset);padding:12px;border:2px solid #a97c54;box-shadow:inset 0 3px #d7c097;font-size:16px}
+.stats dd{font-size:clamp(22px,2.2vw,30px);font-weight:bold}
+.stats dl span{color:#694331}
+.stats .segments button{font-size:16px;padding:4px 10px}
+.stats .chartTools{font-size:16px;margin-bottom:20px}
+.goalKey:before{content:"";display:inline-block;vertical-align:middle;width:26px;border-top:3px dashed #95411f;margin-right:6px}
+.plot{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;font-size:16px}
+.plot svg{width:100%;height:212px;background:var(--color-inset);cursor:crosshair}
+.scale{display:flex;flex-direction:column;justify-content:space-between;text-align:right;margin:-4px 0}
+.axis{grid-column:2;display:flex;justify-content:space-between}
+.axis.weekdays{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:0}
+.scrub{margin:16px 0 10px;font-size:16px}
+.scrub input{flex:1;min-width:80px;accent-color:#5c3d3a;cursor:pointer;min-height:32px}
+.dayDetail{display:flex;flex-wrap:wrap;gap:6px 16px;background:var(--color-inset);border-left:4px solid #c8874f;padding:12px;font-size:16px;max-height:164px;overflow:auto}
+.dayDetail strong{width:100%}
+.stats i{vertical-align:middle;width:14px;height:14px}
+.goalEdit{margin-top:14px;background:var(--color-cream);border:2px solid;padding:8px 12px;font-size:16px}
+.goalEdit .field{margin:4px 0}
+.breakList{max-height:388px;overflow:auto;margin-top:12px}
+.breakRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;font-size:16px;padding:10px 4px 10px 0}
+.breakRow span:nth-child(3),.breakRow svg{grid-column:1/-1}
+.breakRow svg{width:100%;height:10px}
+.heatWrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+.heatHalf svg{width:100%;cursor:crosshair}
+.months{position:relative;height:26px}
+.months span{position:absolute;font-size:16px}
+.heatKey{justify-content:flex-end;font-size:16px;margin-top:10px}
+@media(max-width:880px){
+.statGrid{grid-template-columns:minmax(0,1fr);gap:20px}
+.stats dl{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:700px){
+.heatWrap{grid-template-columns:1fr;gap:16px}
+.stats dl{grid-template-columns:repeat(2,1fr)}
+.stats dl div{padding:8px}
+.stats dl div:first-child{grid-column:1/-1}
+.stats .segments{width:100%}
+.stats .segments button{padding:4px}
+.heatKey{gap:6px;justify-content:space-between}
+.stats i{width:12px;height:12px}
+.plot svg{height:168px}
+}
+@media(max-width:420px){
+.dock a{padding:10px 4px}
+.stats .axis{gap:2px}
+}
+
