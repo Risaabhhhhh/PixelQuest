@@ -15,7 +15,16 @@ afterEach(()=>{now=0;dbs.splice(0).forEach(db=>db.close())})
 const work={name:'Art',color:'#abcdef'}
 const session:Session={...work,id:'s',startAt:iso(1),endAt:iso(5),source:'manual'}
 const task:Task={id:'a',title:'Draw',color:work.color,priority:'low',status:'todo',createdAt:iso(0),order:1,subtasks:[]}
-
+test('concurrent decoration purchases cannot overspend and owned items can be toggled',async()=>{
+  const a=open('decor'),b=open('decor')
+  now=60*60000
+  await a.saveSession({...session,startAt:iso(0),endAt:iso(now)})
+  const result=await Promise.allSettled([a.decorate('fern'),b.decorate('poster')])
+  expect(result.filter(r=>r.status==='fulfilled')).toHaveLength(1)
+  await a.deleteSession('s')
+  await a.decorate(result[0].status==='fulfilled'?'fern':'poster')
+  await expect(a.decorate('rug')).rejects.toThrow('Not enough coins')
+})
 
 test('tabs share reminder claims and rescheduling rejects stale updates',async()=>{
  const a=open('calendar'),b=open('calendar')

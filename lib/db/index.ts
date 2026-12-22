@@ -1,4 +1,5 @@
 import Dexie, { liveQuery } from 'dexie'
+import {shop,earnings,type Purchase,type Item} from '../xp'
 import { defaults, settingsSchema, taskSchema, sessionSchema, timerInput,
   type ActiveTimer, type Settings, type Session, type Task } from '../models'
 import { elapsedMs, iso, stretches, validateSession, targetEnd } from '../time'
@@ -16,6 +17,8 @@ export function createRepository(name='PixelQuest', clock=Date.now) {
     timers:'', settings:''
   })
   db.version(2).stores({reminders:'key,expires'})
+  db.version(3).stores({purchases:'id'})
+  const purchases=db.table<Purchase,Item>('purchases')
   const reminders=db.table<{key:string,expires:number},string>('reminders')
   const tasks = db.table<Task,string>('tasks')
   const sessions = db.table<Session,string>('sessions')
@@ -36,6 +39,16 @@ export function createRepository(name='PixelQuest', clock=Date.now) {
   }
   return {
     close:()=>db.close(),
+    decorate:(id:Item)=>db.transaction('rw',[sessions,purchases],async()=>{
+      const item=shop.find(i=>i.id===id)
+      if(!item)throw Error('Unknown decoration')
+      const owned=await purchases.get(id)
+      if(owned)return purchases.update(id,{equipped:!owned.equipped})
+      const {coins}=earnings(await sessions.toArray())
+      const spent=(await purchases.toArray()).reduce((n,p)=>n+p.cost,0)
+      if(coins-spent<item.cost)throw Error('Not enough coins')
+      await purchases.add({id,cost:item.cost,equipped:true})
+    }),
     getSettings:async()=> (await settings.get(key)) ?? {...defaults},
     saveSettings:(value:Settings)=>settings.put(settingsSchema.parse(value),key),
     claimReminder:(id:string,dueAt:string,hours:1|24)=>db.transaction('rw',[tasks,reminders],async()=>{
@@ -95,8 +108,8 @@ export function createRepository(name='PixelQuest', clock=Date.now) {
       })
     }),
     listSessions:()=>sessions.orderBy('startAt').toArray(),
-    watchWork:(next:(v:{tasks:Task[],sessions:Session[],theme:Settings['theme'],settings:Settings})=>void,error:(e:unknown)=>void)=>
-      liveQuery(async()=>({tasks:await tasks.orderBy('order').toArray(),
+    watchWork:(next:(v:{tasks:Task[],sessions:Session[],theme:Settings['theme'],settings:Settings,purchases:Purchase[]})=>void,error:(e:unknown)=>void)=>
+      liveQuery(async()=>({tasks:await tasks.orderBy('order').toArray(),purchases:await purchases.toArray(),
         sessions:await sessions.orderBy('startAt').toArray(),settings:(await settings.get(key))??defaults,
         theme:(await settings.get(key))?.theme??defaults.theme})).subscribe({next,error}),
     deleteSession:(id:string)=>sessions.delete(id),

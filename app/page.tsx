@@ -1,2 +1,3 @@
-import Work from '../components/features/Work'
-export default function Home(){return <Work/>}
+import HomeRoom from '../components/features/HomeRoom'
+export const metadata={title:'Today | PixelQuest'}
+export default function Home(){ return <HomeRoom/> }

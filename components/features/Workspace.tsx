@@ -1,6 +1,8 @@
 'use client'
 import {createContext,useContext,useEffect,useMemo,useRef,useState,type ReactNode} from 'react'
 import {startOfDay} from 'date-fns'
+import {progress,type Purchase} from '../../lib/xp'
+import {Student} from './Student'
 import {usePathname,useRouter} from 'next/navigation'
 import Link from 'next/link'
 import {useStore} from 'zustand'
@@ -21,7 +23,7 @@ function services(){
  const repo=createRepository(demo?'PixelQuest-Demo':'PixelQuest')
  return {repo,actions:createTimerStore(repo),demo}
 }
-type Data={tasks:Task[],sessions:Session[],theme:Settings['theme'],settings:Settings}
+type Data={tasks:Task[],sessions:Session[],theme:Settings['theme'],settings:Settings,purchases:Purchase[]}
 function useRuntime(){
  const [{repo,actions,demo}]=useState(services)
  const {timer,ready,error}=useStore(actions.store)
@@ -57,7 +59,21 @@ function useRuntime(){
  },[now,timer,actions])
  const elapsed=timer?elapsedMs(timer,now):0
  const display=timer?.targetMin?Math.ceil((timer.targetMin*60000-elapsed)/1000)*1000:elapsed
- return {repo,actions,demo,timer,now,data,elapsed,display,run,ready:ready&&!!data,
+ const day=+startOfDay(now)
+ const player=useMemo(()=>data?progress(data.sessions,data.tasks,data.purchases,data.settings.dailyGoalMin,day):undefined,[data,day])
+ const previousLevel=useRef<number>(undefined)
+ const [cheer,setCheer]=useState(false)
+ useEffect(()=>{
+   if(!player)return
+   if(previousLevel.current && player.level>previousLevel.current)setCheer(true)
+   previousLevel.current=player.level
+ },[player])
+ useEffect(()=>{
+   if(!cheer)return
+   const timeout=setTimeout(()=>setCheer(false),3500)
+   return ()=>clearTimeout(timeout)
+ },[cheer])
+ return {repo,actions,demo,timer,now,data,elapsed,display,run,player,cheer,ready:ready&&!!data,
   message:error?'Timer storage unavailable':message,setMessage,long,trim,setTrim,setLong}
 }
 const Context=createContext<ReturnType<typeof useRuntime>|null>(null)
@@ -86,6 +102,7 @@ export function Workspace({children}:{children:ReactNode}){
  return <Context.Provider value={state}><div className={path==='/kit'?'':timer?'viewport timing':'viewport'}>
  {children}</div>
  {path!=='/kit'&&!state.demo&&<Reminders/>}
+ {state.cheer&&<div role="status" className="levelup"><svg width="58" height="70" viewBox="0 -4 32 40" shapeRendering="crispEdges"><Student pose="cheer"/></svg>Level {state.player?.level}!</div>}
  {path!=='/kit'&&<nav className="dock" aria-label="Main">
  {timer&&<Link className="chip" href="/focus">{timer.pausedAt?'Paused · ':''}{timer.name} · {clockText(display)}</Link>}
  {['Today','Focus','Tasks','Calendar','Stats'].map((label,i)=>{
