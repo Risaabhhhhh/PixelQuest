@@ -1,10 +1,12 @@
 import {z} from 'zod'
+import {subjectSchema,entrySchema,pdfSchema} from './study'
 import {defaults,sessionSchema,taskSchema,timerSchema,settingsSchema} from '../models'
 import {shop} from '../xp'
 import {stretches,targetEnd,validateSession,iso} from '../time'
 import {addDays,startOfDay} from 'date-fns'
 
 const schema=z.object({
+ subjects:z.array(subjectSchema).default([]),entries:z.array(entrySchema).default([]),files:z.array(pdfSchema).default([]),
  version:z.literal(1),tasks:z.array(taskSchema),sessions:z.array(sessionSchema),
  settings:settingsSchema,timer:timerSchema.optional(),
  purchases:z.array(z.object({id:z.enum(['fern','rug','lamp','poster']),cost:z.number().int().nonnegative(),equipped:z.boolean()})),
@@ -12,7 +14,7 @@ const schema=z.object({
 })
 export type Backup=z.infer<typeof schema>
 export function emptyBackup():Backup{
- return {version:1,tasks:[],sessions:[],settings:{...defaults},purchases:[],reminders:[]}
+ return {version:1,tasks:[],sessions:[],settings:{...defaults},purchases:[],reminders:[],subjects:[],entries:[],files:[]}
 }
 export function parseBackup(input:unknown,now=Date.now()){
  const result=schema.safeParse(input)
@@ -22,6 +24,16 @@ export function parseBackup(input:unknown,now=Date.now()){
    if(new Set(ids).size!==ids.length)throw Error('Duplicate records in backup.')
  }
  unique(b.tasks.map(t=>t.id))
+ unique(b.subjects.map(s=>s.id))
+ unique(b.entries.map(e=>e.id))
+ unique(b.files.map(f=>f.id))
+ const subjects=new Set(b.subjects.map(s=>s.id))
+ const files=new Set(b.files.map(f=>f.id))
+ for(const entry of b.entries){
+   if(!subjects.has(entry.subjectId))throw Error('Missing subject.')
+   if(entry.kind==='pdf'&&!files.delete(entry.id))throw Error('Missing PDF.')
+ }
+ if(files.size)throw Error('Unlinked PDF.')
  unique(b.sessions.map(s=>s.id))
  unique(b.purchases.map(p=>p.id))
  unique(b.reminders.map(r=>r.key))

@@ -156,3 +156,9 @@ body:has(.viewport [data-theme=Evening]) .dock{background:#f4dfc7}
 *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 .stateCard{max-width:400px;margin:10vh auto;display:grid;justify-items:center;gap:16px;text-align:center}
+@media(max-width:500px){
+.dock{display:grid;grid-template-columns:repeat(3,1fr);width:min(94%,400px);bottom:8px}
+.dock a{padding:6px 2px;text-align:center;min-height:36px}
+.viewport{height:calc(100dvh - 110px)}
+.viewport.timing{height:calc(100dvh - 160px)}
+}

@@ -1,4 +1,5 @@
 import Dexie, { liveQuery } from 'dexie'
+import {studyStorage} from './study'
 import {parseBackup,type Backup} from './backup'
 import {shop,earnings,type Purchase,type Item} from '../xp'
 import { defaults, settingsSchema, taskSchema, sessionSchema, timerInput,
@@ -19,6 +20,8 @@ export function createRepository(name='PixelQuest', clock=Date.now) {
   })
   db.version(2).stores({reminders:'key,expires'})
   db.version(3).stores({purchases:'id'})
+  db.version(4).stores({subjects:'id,created',entries:'id,subjectId',files:'id'})
+  const study=studyStorage(db)
   const purchases=db.table<Purchase,Item>('purchases')
   const reminders=db.table<{key:string,expires:number},string>('reminders')
   const tasks = db.table<Task,string>('tasks')
@@ -39,15 +42,17 @@ export function createRepository(name='PixelQuest', clock=Date.now) {
     return t
   }
   return {
+    study:study.api,
     close:()=>db.close(),
     backup:():Promise<Backup>=>db.transaction('r',db.tables,async()=>({
       version:1 as const,settings:(await settings.get(key))??defaults,timer:await active(),
       tasks:await tasks.toArray(),sessions:await sessions.toArray(),purchases:await purchases.toArray(),
-      reminders:await reminders.toArray()
+      reminders:await reminders.toArray(),...await study.snapshot()
     })),
     replace:(input:unknown)=>db.transaction('rw',db.tables,async()=>{
       const b=parseBackup(input,clock())
       for(const table of db.tables)await table.clear()
+      await study.restore(b)
       await tasks.bulkAdd(b.tasks)
       await sessions.bulkAdd(b.sessions)
       await purchases.bulkAdd(b.purchases)

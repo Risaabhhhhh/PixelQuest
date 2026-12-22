@@ -1,0 +1,41 @@
+.studyGrid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;padding:24px 0 40px;align-items:start}
+.studyGrid .stateCard{margin:0;max-width:none}
+.studyGrid>*{min-width:0}
+.studyGrid .frame h2{display:block;overflow-wrap:anywhere}
+.studyGrid h2 svg{display:inline;margin-right:10px}
+.studyGrid button{font-size:16px;padding:6px 10px;min-width:0;overflow-wrap:anywhere}
+.studyGrid form>.primary{width:100%}
+.studyGrid :is(.subjectList,.noteTabs,.pdfRow,.voice) [aria-pressed=true]{background:var(--color-peach)}
+.studyGrid .subjectList{margin:22px 0 12px;display:grid;gap:8px}
+.subjectList button{justify-content:flex-start}
+.studyTools,.noteTabs,.voice,.noteBar,.pdfRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.studyTools,.voice,.pdfRow{font-size:16px}
+.studyTools a{font-weight:bold;text-decoration:underline}
+.studyTools .segments{flex:1}
+.noteBar,.pdfRow{flex-wrap:nowrap}
+.noteBar .field,.pdfRow button:first-child{min-width:0;flex:1;margin:0}
+.noteBar .primary{width:auto!important;flex:none}
+.noteTabs{max-height:110px;overflow:auto;padding:4px}
+.noteTabs button{max-width:100%;min-height:36px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notebook input.field{font-size:22px;font-weight:bold}
+.studyGrid .paper{background:repeating-linear-gradient(#fff9e8 0 27px,#e7d6ac 27px 28px);min-height:240px;resize:vertical;line-height:28px;padding:0 12px;tab-size:4}
+.notebook>.studyTools{justify-content:space-between}
+.voice p{flex:1;min-width:175px}
+.studyGrid h3{font-weight:bold;font-size:22px;margin-top:24px}
+.sketch>svg{display:block;width:100%;aspect-ratio:800/440;background:radial-gradient(#c7af91 1px,transparent 1px) 0 0/16px 16px,#fffaed;outline:2px solid;border-radius:2px;touch-action:none;cursor:crosshair}
+.ink{width:40px;color:white}
+.ink[aria-pressed=true]{outline:2px solid var(--color-ink);outline-offset:1px}
+.viewer iframe{width:100%;height:64dvh;border:2px solid}
+.messages{background:var(--color-inset);padding:12px;border:2px solid;max-height:46dvh;overflow:auto}
+.messages>div{margin:8px 0 8px auto;width:94%;background:var(--color-cream);padding:12px;border:2px solid}
+.messages time{margin-right:auto}
+.messages button{min-height:36px}
+@media(max-width:800px){
+.studyGrid{grid-template-columns:minmax(0,1fr)}
+.studyGrid>section:first-child form{display:flex;align-items:center;gap:8px}
+.studyGrid>section:first-child form input{margin:0;min-width:0;flex:1 1 0}
+.studyGrid>section:first-child form button{white-space:nowrap;flex:none;width:auto}
+.studyGrid .subjectList{display:flex;flex-wrap:wrap;margin:14px 0 0}
+.studyGrid .segments button{padding:4px 6px}
+}
+

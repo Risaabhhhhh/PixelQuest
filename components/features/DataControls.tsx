@@ -57,7 +57,7 @@ export function DataControls(){
  <dialog ref={dialog} aria-labelledby="confirm-title" onCancel={()=>setPending(undefined)}>
  <h2 id="confirm-title">{pending?.kind} {demo?'demo':'local'} data?</h2>
  {pending?.kind==='Import'&&<p>Backup contains {pending.backup.tasks.length} tasks and {pending.backup.sessions.length} sessions.</p>}
- <p className="my-4">This replaces all current tasks, sessions, settings, timers and purchases in {demo?'the demo':'your workspace'}. This cannot be undone.</p>
+ <p className="my-4">This replaces all current subjects, notes, PDFs, chat, tasks, sessions, settings, timers and purchases in {demo?'the demo':'your workspace'}. This cannot be undone.</p>
  <div className="flex flex-wrap gap-3">
  <button autoFocus disabled={busy} onClick={()=>{dialog.current?.close();setPending(undefined)}}>Cancel</button>
  <Button disabled={busy} onClick={async()=>{

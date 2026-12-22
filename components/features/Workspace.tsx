@@ -111,7 +111,7 @@ export function Workspace({children}:{children:ReactNode}){
  {state.cheer&&<div role="status" className="levelup"><svg width="58" height="70" viewBox="0 -4 32 40" shapeRendering="crispEdges"><Student pose="cheer"/></svg>Level {state.player?.level}!</div>}
  {path!=='/kit'&&<nav className="dock" aria-label="Main">
  {timer&&<Link className="chip" href="/focus">{timer.pausedAt?'Paused · ':''}{timer.name} · {clockText(display)}</Link>}
- {['Today','Focus','Tasks','Calendar','Stats'].map((label,i)=>{
+ {['Today','Focus','Tasks','Calendar','Subjects','Stats'].map((label,i)=>{
   const href=i?'/'+label.toLowerCase():'/'
   return <Link key={label} href={href} aria-current={path===href?'page':undefined}>{label}</Link>
  })}</nav>}
