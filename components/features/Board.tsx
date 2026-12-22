@@ -1,7 +1,7 @@
 'use client'
 import {useState,useEffect,useRef} from 'react'
 import {format,isSameDay} from 'date-fns'
-import {createRepository} from '../../lib/db'
+import {useWork} from './Workspace'
 import type {Task,Settings} from '../../lib/models'
 import {Hourglass} from './Hourglass'
 import {Button,Icon,Input,colors,Tag} from '../pixel'
@@ -22,7 +22,7 @@ function Sprout(){
  </svg>
 }
 export default function Board(){
- const [repo]=useState(()=>createRepository())
+ const {repo}=useWork()
  const [data,setData]=useState<{tasks:Task[],spent:Record<string,number>,theme:Settings['theme']}>()
  const [now,setNow]=useState(0)
  const [error,setError]=useState('')

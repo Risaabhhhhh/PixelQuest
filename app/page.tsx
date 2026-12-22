@@ -1,2 +1,2 @@
-import {redirect} from 'next/navigation'
-export default function Home(){redirect('/tasks')}
+import Work from '../components/features/Work'
+export default function Home(){return <Work/>}
