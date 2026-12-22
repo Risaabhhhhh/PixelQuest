@@ -3,6 +3,7 @@ import {useEffect,useState} from 'react'
 import Link from 'next/link'
 import {Banner,useWork} from '../../components/features/Workspace'
 import {Panel,Button,Segments} from '../../components/pixel'
+import {DataControls} from '../../components/features/DataControls'
 
 export default function Settings(){
  const {data,repo,run}=useWork()
@@ -18,6 +19,22 @@ export default function Settings(){
  const enabled=settings?.notifications&&permission==='granted'
  return <main className="work" data-theme={data?.theme==='night'?'Evening':'Day'}><Banner/>
  {settings&&<div className="wrap workGrid">
+ <Panel title="Room & sound" icon="heart">
+ <Segments label="Room theme" options={['Day','Evening']} value={settings.theme==='day'?'Day':'Evening'} onChange={v=>run(()=>repo.saveSettings({...settings,theme:v==='Day'?'day':'night'}))}/>
+ <label className="flex gap-3 my-5"><input type="checkbox" checked={settings.sound} onChange={e=>run(()=>repo.saveSettings({...settings,sound:e.target.checked}))}/>8-bit sound effects</label>
+ <label className="flex gap-3 mb-5"><input type="checkbox" checked={!!settings.music} onChange={e=>run(()=>repo.saveSettings({...settings,music:e.target.checked}))}/>Lo-fi chiptune</label>
+ <Link href="/" className="underline">Back to room</Link>
+ </Panel>
+ <Panel title="Daily goal" icon="clock">
+ <form key={settings.dailyGoalMin} onSubmit={e=>{
+   e.preventDefault()
+   const dailyGoalMin=Number(new FormData(e.currentTarget).get('goal'))
+   void run(()=>repo.saveSettings({...settings,dailyGoalMin}))
+ }}>
+ <label>Daily goal (minutes)<input type="number" className="field" name="goal" min="1" max="1440" defaultValue={settings.dailyGoalMin} required/></label>
+ <p className="mb-4">Current goal · {Math.floor(settings.dailyGoalMin/60)}h {settings.dailyGoalMin%60}m</p>
+ <Button type="submit">Save goal</Button>
+ </form></Panel>
  <Panel title="Calendar settings" icon="list">
  <p className="mb-3">Start the week on</p>
  <Segments label="First day" options={['Monday','Sunday']} value={settings.weekStartsOn?'Monday':'Sunday'}
@@ -34,6 +51,7 @@ export default function Settings(){
  await repo.saveSettings({...settings,notifications:!enabled&&result==='granted'})
  })}>{enabled?'Disable':'Enable'} browser notifications</Button>}
  </Panel>
+ <DataControls/>
  </div>}</main>
 }
 

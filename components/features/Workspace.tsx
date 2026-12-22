@@ -13,13 +13,15 @@ import {elapsedMs,targetEnd} from '../../lib/time'
 import {createTimerStore} from '../../store/timer'
 import {Landscape} from '../pixel/Landscape'
 import Reminders from './Reminders'
+import {Audio} from './Audio'
+import {StateCard} from './StateCard'
 
 export function clockText(ms:number){
  const s=Math.floor(Math.max(ms,0)/1000)
  return [...(s>=3600?[Math.floor(s/3600)]:[]),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')
 }
 function services(){
- const demo=false
+ const demo=typeof window!=='undefined'&&sessionStorage.getItem('pixel-demo')==='yes'
  const repo=createRepository(demo?'PixelQuest-Demo':'PixelQuest')
  return {repo,actions:createTimerStore(repo),demo}
 }
@@ -100,7 +102,9 @@ export function Workspace({children}:{children:ReactNode}){
    return ()=>window.removeEventListener('keydown',key)
  })
  return <Context.Provider value={state}><div className={path==='/kit'?'':timer?'viewport timing':'viewport'}>
- {children}</div>
+ {state.data&&state.demo&&<Link className="demoFlag" href="/settings">Demo · Exit in Settings</Link>}
+ {path==='/kit'||state.ready?children:<main className="p-6"><StateCard text={message||'Opening your workspace…'} retry={message?()=>location.reload():undefined}/></main>}</div>
+ {state.data&&<Audio sound={state.data.settings.sound} music={!!state.data.settings.music} cheer={state.cheer}/>}
  {path!=='/kit'&&!state.demo&&<Reminders/>}
  {state.cheer&&<div role="status" className="levelup"><svg width="58" height="70" viewBox="0 -4 32 40" shapeRendering="crispEdges"><Student pose="cheer"/></svg>Level {state.player?.level}!</div>}
  {path!=='/kit'&&<nav className="dock" aria-label="Main">

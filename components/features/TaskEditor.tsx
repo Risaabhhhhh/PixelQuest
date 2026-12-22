@@ -47,7 +47,19 @@ export function TaskEditor({task,isNew,close,save,remove}:{
  <label>Deadline<Input type="date" value={date} onChange={e=>{setExact(undefined);setDaysText('');setDate(e.target.value);if(!e.target.value)setTime('')}}/></label>
  <label>Time<Input type="time" disabled={!date} value={time} onChange={e=>{setExact(undefined);setDaysText('');setTime(e.target.value)}}/></label>
  </div>
- <label>Estimate (minutes)<Input type="number" min="1" name="estimate" defaultValue={task.estimateMin}/></label>
+ <label>Days from task creation<Input type="number" min="1" max="3650" value={daysText} placeholder="Set a deadline in days" onChange={e=>{
+   setDaysText(e.target.value)
+   const days=e.target.valueAsNumber
+   if(!Number.isInteger(days)||days<1||days>3650)return
+   const end=Date.parse(task.createdAt)+days*86400000
+   setExact(new Date(end).toISOString())
+   setDate(format(end,'yyyy-MM-dd'));setTime(format(end,'HH:mm'))
+ }}/></label>
+ <div className="grid grid-cols-2 gap-3">
+ <label>Target hours<Input type="number" name="hours" min="0" step="0.01" placeholder="120" defaultValue={task.estimateMin?Math.floor(task.estimateMin/60):undefined}/></label>
+ <label>Estimate (minutes)<Input type="number" name="estimate" min="0" placeholder="0" defaultValue={task.estimateMin?task.estimateMin%60:undefined}/></label>
+ </div>
+ <p className="mb-3 text-base">Hours and minutes are added together.</p>
  <label className="flex items-center gap-2 mb-3">Colour · {Object.entries(colors).find(([,v])=>v===color)?.[0]??color}<input type="color" aria-label="Custom colour" value={color} onChange={e=>setColor(e.target.value)}/></label>
  <Swatches value={color} onChange={setColor}/>
  <label className="block mt-5">Notes<textarea className="field" name="notes" defaultValue={task.notes}/></label>

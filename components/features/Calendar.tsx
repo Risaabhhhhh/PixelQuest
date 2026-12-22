@@ -9,6 +9,7 @@ import {groupDays,deadline} from '../../lib/time'
 import {moveToDay} from '../../lib/time/calendar'
 import type {Task} from '../../lib/models'
 import {TaskEditor} from './TaskEditor'
+import TaskLog from './TaskLog'
 import './calendar.css'
 
 function worked(ms:number){
@@ -106,7 +107,7 @@ export default function Calendar(){
  <label>New deadline<input className="field" required type="date" value={target} onChange={e=>setTarget(e.target.value)}/></label>
  <div className="flex flex-wrap gap-2"><button type="submit">Save</button><button type="button" onClick={()=>setMoving(undefined)}>Cancel</button></div>
  </form>:<button onClick={()=>{setMoving(t);setTarget(format(t.dueAt!,'yyyy-MM-dd'))}}>Move</button>}</div>
- <Hourglass task={t} now={now}/></div></div>)}
+ <Hourglass task={t} now={now}/></div><TaskLog task={t}/></div>)}
  {!shown.length&&<p className="my-4">No deadlines here.</p>}
  <Link className="underline" href="/tasks">Manage tasks</Link>
  </Panel></div>}
