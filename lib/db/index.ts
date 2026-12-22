@@ -15,6 +15,8 @@ export function createRepository(name='PixelQuest', clock=Date.now) {
     tasks:'id,order,dueAt,status', sessions:'id,startAt,endAt,taskId',
     timers:'', settings:''
   })
+  db.version(2).stores({reminders:'key,expires'})
+  const reminders=db.table<{key:string,expires:number},string>('reminders')
   const tasks = db.table<Task,string>('tasks')
   const sessions = db.table<Session,string>('sessions')
   const settings = db.table<Settings,string>('settings')
@@ -36,6 +38,20 @@ export function createRepository(name='PixelQuest', clock=Date.now) {
     close:()=>db.close(),
     getSettings:async()=> (await settings.get(key)) ?? {...defaults},
     saveSettings:(value:Settings)=>settings.put(settingsSchema.parse(value),key),
+    claimReminder:(id:string,dueAt:string,hours:1|24)=>db.transaction('rw',[tasks,reminders],async()=>{
+      const t=await tasks.get(id)
+      const expires=Date.parse(dueAt)
+      const token=JSON.stringify([id,dueAt,hours])
+      if(!t||t.status==='done'||t.dueAt!==dueAt||clock()>=expires||await reminders.get(token))return false
+      await reminders.where('expires').belowOrEqual(clock()).delete()
+      await reminders.add({key:token,expires})
+      return true
+    }),
+    moveDeadline:(id:string,previous:string,dueAt:string)=>write(async()=>{
+      const task=await tasks.get(id)
+      if(!task||task.dueAt!==previous)throw Error('Deadline changed. Please try again.')
+      await tasks.update(id,{dueAt:taskSchema.parse({...task,dueAt}).dueAt})
+    }),
     listTasks:()=>tasks.orderBy('order').toArray(),
     watchBoard:(next:(board:{tasks:Task[],spent:Record<string,number>,theme:Settings['theme']})=>void,error:(e:unknown)=>void)=>
       liveQuery(()=>db.transaction('r',[tasks,sessions,settings],async()=>{

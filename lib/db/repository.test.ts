@@ -17,7 +17,17 @@ const session:Session={...work,id:'s',startAt:iso(1),endAt:iso(5),source:'manual
 const task:Task={id:'a',title:'Draw',color:work.color,priority:'low',status:'todo',createdAt:iso(0),order:1,subtasks:[]}
 
 
-
+test('tabs share reminder claims and rescheduling rejects stale updates',async()=>{
+ const a=open('calendar'),b=open('calendar')
+ const due=iso(86400000)
+ await a.saveTask({...task,dueAt:due})
+ const claims=await Promise.all([a.claimReminder('a',due,24),b.claimReminder('a',due,24)])
+ expect(claims.filter(Boolean)).toHaveLength(1)
+ await b.moveDeadline('a',due,iso(172800000))
+ expect(await a.claimReminder('a',due,1)).toBe(false)
+ await expect(a.moveDeadline('a',due,iso(1))).rejects.toThrow('changed')
+ expect((await a.listTasks())[0].dueAt).toBe(iso(172800000))
+})
 
 test('sleeping countdown ends at target, excluding pauses, once across tabs',async()=>{
   const db=open()

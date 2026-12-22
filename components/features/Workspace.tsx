@@ -10,6 +10,7 @@ import type {Task,Session,Settings} from '../../lib/models'
 import {elapsedMs,targetEnd} from '../../lib/time'
 import {createTimerStore} from '../../store/timer'
 import {Landscape} from '../pixel/Landscape'
+import Reminders from './Reminders'
 
 export function clockText(ms:number){
  const s=Math.floor(Math.max(ms,0)/1000)
@@ -84,9 +85,10 @@ export function Workspace({children}:{children:ReactNode}){
  })
  return <Context.Provider value={state}><div className={path==='/kit'?'':timer?'viewport timing':'viewport'}>
  {children}</div>
+ {path!=='/kit'&&!state.demo&&<Reminders/>}
  {path!=='/kit'&&<nav className="dock" aria-label="Main">
  {timer&&<Link className="chip" href="/focus">{timer.pausedAt?'Paused · ':''}{timer.name} · {clockText(display)}</Link>}
- {['Today','Focus','Tasks'].map((label,i)=>{
+ {['Today','Focus','Tasks','Calendar'].map((label,i)=>{
   const href=i?'/'+label.toLowerCase():'/'
   return <Link key={label} href={href} aria-current={path===href?'page':undefined}>{label}</Link>
  })}</nav>}

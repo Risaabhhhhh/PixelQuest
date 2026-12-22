@@ -143,7 +143,7 @@ export default function Work({focus=false}:{focus?:boolean}){
  {!focus&&<Panel title="Deadlines" icon="clock">
  {tasks.slice(0,4).map(t=><div className="entry" key={t.id}><strong>{t.title}</strong><Hourglass task={t} now={now}/></div>)}
  {!tasks.length&&<p className="mb-4">No upcoming deadlines.</p>}
- 
+ <Link href="/calendar" className="underline">View calendar</Link>
  </Panel>}
  </div>}</main>
 }
